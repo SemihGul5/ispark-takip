@@ -16,6 +16,8 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
+      - name: Baglanti testi
+        run: curl -sS -o /dev/null -w 'HTTP %{http_code} in %{time_total}s\n' --max-time 30 https://ispark.istanbul/abone/ || true
       - run: node check.js
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
