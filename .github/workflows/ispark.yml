@@ -1,0 +1,24 @@
+name: ISPARK Adem Basturk takip
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # her 10 dakikada bir (GitHub birkaç dakika gecikebilir)
+  workflow_dispatch:          # Actions sekmesinden elle çalıştırmak için
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node check.js
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TARGET: Adem Baştürk
+          ARAC_TIPI: '1'   # 1 Otomobil, 10 Motosiklet
+          YAKIT_TIPI: '1'  # 1 Benzin, 2 Dizel, 3 LPG-CNG, 4 Elektrik
