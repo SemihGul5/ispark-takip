@@ -2,12 +2,16 @@
 // Site, kontenjanı dolu otoparkları listeden çıkarıyor; hedef listede görünürse yer açılmış demektir.
 const { chromium } = require('playwright');
 
-const TARGET = process.env.TARGET || 'Adem Baştürk';      // aranacak otopark adı (büyük/küçük harf önemsiz)
+// Resmi adı: "Esenler Adem Baştürk Kültür Merkezi Katlı". Sadece "Baştürk" aranıyor; listede başka Baştürk yok.
+const TARGET = process.env.TARGET || 'Baştürk';           // aranacak otopark adı (harf/Türkçe karakter farkı önemsiz)
 const ARAC_TIPI = process.env.ARAC_TIPI || '1';            // 1 = Otomobil, 10 = Motosiklet
 const YAKIT_TIPI = process.env.YAKIT_TIPI || '1';          // 1 Benzin, 2 Dizel, 3 LPG-CNG, 4 Elektrik
 const NTFY_TOPIC = process.env.NTFY_TOPIC;                 // ntfy.sh konu adı (telefon bildirimi)
 
-const norm = (s) => s.toLocaleLowerCase('tr-TR');
+// "BAŞTÜRK", "Basturk", "baştürk" hepsi "basturk" olur; fazla boşluklar teke iner.
+const norm = (s) => s.toLocaleLowerCase('tr-TR')
+  .replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/\s+/g, ' ').trim();
 
 async function notify(title, message) {
   if (!NTFY_TOPIC) { console.log('NTFY_TOPIC yok, bildirim atlanıyor.'); return; }
